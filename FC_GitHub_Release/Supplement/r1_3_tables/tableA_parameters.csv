@@ -1,0 +1,8 @@
+parameter,value,source_or_note
+radio uplink power,0.46 + 0.0036*10^(Pt/10) W,RG255C n78 fit (configurePeriodicWorkload.m)
+radio connected power,0.2526 W,RG255C n78 fit (configurePeriodicWorkload.m)
+Pt range,10-15 dBm,calibrated operating range
+computation energy,kappa*f^2*C,kappa=1e-28 (Mao et al. JSAC 2016)
+cycles per bit,1000,MEC benchmark
+legacy circuit coefficient,5e-6 W/Hz,legacy only; implies 0.5/5/50 W at 0.1/1/10 MHz
+legacy computation,0.1 uJ/bit,legacy only; not used in main M4
