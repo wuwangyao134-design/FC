@@ -4,11 +4,11 @@ Official MATLAB implementation and reproducibility package for **HMD-NSGA-II** a
 
 > **Zuoxun Wang, Wangyao Wu, and Guijuan Wang**, *"Collaborative Resource Management for Green Industrial IoT: Multi-Objective Modeling and Optimization."*
 
-> **Note:** The authoritative **Revision 2 (`IoT-67221-2026.R2`)** source code, certified BARON micro-instance records, and supplementary material are located in **[`FC_GitHub_Release/`](FC_GitHub_Release/)**. The older `R2_Reproducibility/` folder is retained only as a historical archive from the previous revision round.
+All source code, certified BARON micro-instance records, and supplementary material are located in **[`FC_GitHub_Release/`](FC_GitHub_Release/)**.
 
 ---
 
-## Key Modeling & Experimental Protocol (Revision 2)
+## Key Modeling & Experimental Protocol
 
 - **Energy models**: Measured 5G RedCap uplink radio power (`Quectel RG255C`, n78 band) and CMOS dynamic fog computation energy ($\kappa = 10^{-28}\;\mathrm{J}\cdot\mathrm{s}^2/\mathrm{cycle}^3$, $C_{\mathrm{pu}} = 1000\;\mathrm{cycles/bit}$).
 - **Wireless channel**: Sampled two-state 3GPP TR 38.901 InF-DH propagation with per-slot channel refreshes shared identically across all compared methods.
