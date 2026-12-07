@@ -1,165 +1,83 @@
-# HMD-NSGA-II: MATLAB Code and Reproducibility Package
+# Collaborative Resource Management for Green Industrial IoT: Multi-Objective Modeling and Optimization
 
-This repository contains the MATLAB implementation and reproducibility
-materials for HMD-NSGA-II, a multi-objective resource-orchestration framework
-for fog-enabled industrial IoT networks. The package accompanies the revised
-study and separates formal manuscript results, executable source code, global
-validation records, and historical implementation-audit evidence.
+Official MATLAB implementation and reproducibility package for **HMD-NSGA-II** accompanying our revised *IEEE Internet of Things Journal* manuscript (**IoT-67221-2026.R2**):
 
-The authoritative revision package is located in
-[`R2_Reproducibility/`](R2_Reproducibility/README.md).
+> **Zuoxun Wang, Wangyao Wu, and Guijuan Wang**, *"Collaborative Resource Management for Green Industrial IoT: Multi-Objective Modeling and Optimization."*
 
-## Reproducibility at a glance
+> **Note:** The authoritative **Revision 2 (`IoT-67221-2026.R2`)** source code, certified BARON micro-instance records, and supplementary material are located in **[`FC_GitHub_Release/`](FC_GitHub_Release/)**. The older `R2_Reproducibility/` folder is retained only as a historical archive from the previous revision round.
 
-Readers are encouraged to begin with the saved-result verification before
-launching the computationally intensive experiments.
+---
 
-| Level | Purpose | Data or software required | Entry point |
-|---|---|---|---|
-| Quick verification | Reproduce the S1--S8 numerical summary without rerunning the optimizers | Formal S1--S8 Release asset | `Summarize_S1_S8_Metrics.m` |
-| Single-scenario rerun | Verify the complete optimization workflow from a fresh initialization | MATLAB toolboxes listed below | `M4.m` with one `scenario_id` |
-| Ablation rerun | Evaluate the complete method and three single-module variants | MATLAB | `Ablation_main.m` |
-| Certified validation | Recompute the globally certified 2x2 and 3x2 micro-instances | MATLAB, BARON, and the MATLAB--BARON interface | `Run_Micro_Exact_Validation*.m` |
+## Key Modeling & Experimental Protocol (Revision 2)
 
-## Repository contents
+- **Energy models**: Measured 5G RedCap uplink radio power (`Quectel RG255C`, n78 band) and CMOS dynamic fog computation energy ($\kappa = 10^{-28}\;\mathrm{J}\cdot\mathrm{s}^2/\mathrm{cycle}^3$, $C_{\mathrm{pu}} = 1000\;\mathrm{cycles/bit}$).
+- **Wireless channel**: Sampled two-state 3GPP TR 38.901 InF-DH propagation with per-slot channel refreshes shared identically across all compared methods.
+- **Spectrum & queueing**: Single system-wide orthogonal bandwidth pool ($B_T = 225\;\mathrm{MHz}$) and deterministic per-node FCFS execution.
+- **Complete per-slot timing budget**: $T_{\mathrm{dec}}^{(t)} + T_{\mathrm{ctrl}} + T_{\max}^{(t)} \le \Delta t = 5\;\mathrm{s}$ ($T_{\mathrm{ctrl}} = 0.10\;\mathrm{s}$), separating feasible-front rate (FFR) from complete-budget deadline satisfaction rate (DSR).
+- **Optimization budget**: Offline fog-node deployment ($200$ generations, fixed at runtime) and online per-slot scheduling ($N = 100$, $G_{\max} = 75$ generations, $30$ independent runs $\times$ $10$ slots).
+
+---
+
+## Repository Structure
 
 ```text
-R2_Reproducibility/
-|-- Compare_nsga_slot/       HMD-NSGA-II, baselines, S1--S8 driver, and metrics
-|-- S_3test/                 S5 ablation experiment
-|-- data/
-|   |-- formal_results/      Extraction target for the formal S1--S8 data
-|   `-- global_validation/   Included BARON certificates and gap summaries
-|-- audit/MODDPG/            Corrected training diagnostics and audit summaries
-`-- docs/                    Workflow, data dictionary, release notes, and checksums
+FC_GitHub_Release/
+├── Compare_nsga_slot/        # Main S1–S8 benchmark (M4.m), HMD-NSGA-II, baselines, physics & plotting
+├── S_3test/                  # Six-arm component ablation on Scenario S5 (Ablation_main.m)
+├── baron_micro_v2/           # BARON 2x2 & 3x3 global certification, R1-3 energy & S8 replay scripts
+├── Supplement/               # Supplementary_Material.pdf (Sections S-I–S-VIII) & R1-3 CSV tables
+└── README.md                 # Detailed package documentation
 ```
 
-Publication-specific plotting and typesetting scripts are intentionally not
-included. The package reproduces the optimization outputs and reported
-statistics; figure formatting is treated as a separate presentation step.
+---
 
 ## Requirements
 
-The code was tested with MATLAB R2024b on Windows. The following components are
-used:
+Tested in **MATLAB R2024b** on Windows:
+- **Statistics and Machine Learning Toolbox** (evolutionary experiments and Wilcoxon tests);
+- **Deep Learning Toolbox** (adapted preference-conditioned MODDPG baseline);
+- **BARON** (optional; required only to re-run deterministic global certification in `run_v2_formal.m` / `run_v3_formal.m`; certified `.mat` archives `v2_exact.mat` and `v3_exact.mat` are included).
 
-- Statistics and Machine Learning Toolbox for the evolutionary experiments;
-- Deep Learning Toolbox for the adapted MODDPG baseline;
-- BARON and the MATLAB--BARON interface only for recomputing the certified
-  micro-instance solutions.
+---
 
-BARON is third-party software and is not redistributed. It is not needed to
-inspect the included certified results or to reproduce the S1--S8 summary.
+## Primary Entry Points
 
-## 1. Quick verification of the reported S1--S8 results
-
-Download
-[`FC_R2_Results_S1-S8.zip`](https://github.com/wuwangyao134-design/FC/releases/latest/download/FC_R2_Results_S1-S8.zip)
-from the latest GitHub Release. Extract the following files directly into
-`R2_Reproducibility/data/formal_results/`:
-
-```text
-S1_Formal.mat  S2_Formal.mat  S3_Formal.mat  S4_Formal.mat
-S5_Formal.mat  S6_Formal.mat  S7_Formal.mat  S8_Formal.mat
-```
-
-The archive also contains `manifest.csv`. Its SHA-256 records are duplicated
-in [`data/manifest.csv`](R2_Reproducibility/data/manifest.csv) so that the
-formal inputs can be verified independently.
-
-From the repository root, run:
-
+### 1. Formal S1–S8 Multi-Algorithm Benchmark (Section V-E, Table IX, Figs. 6–10)
 ```matlab
-repo_root = pwd;
-cd(fullfile(repo_root, 'R2_Reproducibility', 'Compare_nsga_slot'));
-Summarize_S1_S8_Metrics
-```
-
-A successful run identifies all eight formal files in the Command Window and
-writes the following outputs to
-`R2_Reproducibility/results/generated/S1_S8_Metric_Summary/`:
-
-- `S1_S8_Metric_Summary.csv`;
-- `S1_S8_Metric_Summary.mat`;
-- `S1_S8_LaTeX_Table.tex`.
-
-This is the recommended first check because it validates the archived data,
-scenario identities, statistical definitions, and manuscript-table values
-without repeating the full optimization campaign.
-
-## 2. Rerun one benchmark scenario
-
-Open [`M4.m`](R2_Reproducibility/Compare_nsga_slot/M4.m), set
-`scenario_id` to an integer from 1 to 8, and run the script from its containing
-directory:
-
-```matlab
-cd(fullfile(repo_root, 'R2_Reproducibility', 'Compare_nsga_slot'));
+cd('FC_GitHub_Release/Compare_nsga_slot');
 M4
 ```
+Evaluates `HMD_NSGA_II`, warm-start `DNSGA_II` (NSGA-II), `MOEAD`, `INSGA_II`, `NSGA_III`, and `REMODDPG_Baseline` (MODDPG) across S1–S8 (`30` runs $\times$ `10` slots, `75` runtime generations, per-slot InF-DH refreshes). Supporting analysis and plotting scripts: `Summarize_S1_S8_Metrics.m`, `plotS3.m`, `Plot_Boxplots_S6.m`, `zhexian.m`.
 
-Each formal scenario uses 30 independent runs, 10 scheduling slots, a
-population size of 100, and 200 generations. MODDPG is trained for 20,000
-episodes using the fixed configuration in `M4.m`. A timestamped directory is
-created below `Compare_nsga_slot/ExperimentResults_Output/`.
-
-For an initial execution check, use S1. A complete formal rerun is
-computationally expensive, especially for the larger scenarios, and should be
-performed one scenario at a time. Within each independent run, shadow fading
-is fixed across scheduling slots and independently resampled between runs.
-
-## 3. Rerun the ablation experiment
-
+### 2. Six-Arm Component Ablation on Scenario S5 (Section V-C, Table VII, Fig. 5)
 ```matlab
-cd(fullfile(repo_root, 'R2_Reproducibility', 'S_3test'));
+cd('FC_GitHub_Release/S_3test');
 Ablation_main
 ```
+Compares `HMD-Full`, `w/o ISMM`, `w/o LAMS`, `w/o Hybrid`, `w/o Diff.`, and cold-start `NSGA-II` over `30` paired runs $\times$ `10` slots. Paired Wilcoxon analysis and trend plotting: `analyze_ablation_paired.m`, `Plot_Ablation_Trend.m`.
 
-The S5 experiment evaluates HMD-NSGA-II, the w/o ISMM, w/o LAMS, and w/o HO
-variants, and standard NSGA-II under matched network realizations and random
-seeds. See the package README for the status of the archived ablation MAT file.
-
-## 4. Inspect or rerun the certified validation
-
-Formal solver outputs and gap summaries are already included under
-`R2_Reproducibility/data/global_validation/`. To recompute them after installing
-BARON and adding the MATLAB--BARON interface to the MATLAB path, run:
-
+### 3. BARON-Certified $2\times 2$ and $3\times 3$ Micro-Instances (Section V-D, Table VIII, Supplement S-I–S-II)
 ```matlab
-cd(fullfile(repo_root, 'R2_Reproducibility', 'Compare_nsga_slot', ...
-    'MicroExactValidation'));
-Run_Micro_Exact_Validation('formal')
-
-cd(fullfile(repo_root, 'R2_Reproducibility', 'Compare_nsga_slot', ...
-    'MicroExactValidation_3x2'));
-Run_Micro_Exact_Validation_3x2('formal')
+cd('FC_GitHub_Release/baron_micro_v2');
+run_v2_formal      % 2x2 BARON anchor certification (4 solves)
+run_v2_hmd_gap     % 2x2 HMD-NSGA-II 30-run gap evaluation
+run_v3_formal      % 3x3 BARON weighted-sum certification (11x6 = 66 solves)
+run_v3_hmd_gap     % 3x3 HMD-NSGA-II 30-run gap evaluation
+run_v3_multi_gap   % 3x3 10-run three-way comparison (HMD-NSGA-II, NSGA-II, MODDPG)
 ```
 
-The `quick` mode is an installation smoke test only; manuscript values are
-obtained from `formal` mode.
+### 4. Energy Model Characterization & S8 Timing/Envelope Figures (Sections V-B & V-E)
+```matlab
+cd('FC_GitHub_Release/baron_micro_v2');
+r1_3_main_figure          % Manuscript Fig. 4 (MTDs 1, 5, 6)
+r1_3_supplement_8MTD      % Supplement Figs. S-1 & S-2 (all 8 MTDs)
+r1_3_tables               % Manuscript Table VI & Supplement Tables S-VI–S-IX
+plot_timing_and_s8_bars   % Manuscript Figs. 6 & 7
+```
 
-## Metric and naming conventions
+---
 
-- `MyNSGA_II` in saved MATLAB structures denotes HMD-NSGA-II.
-- `DRL_Baseline` denotes the adapted MODDPG implementation.
-- `MOEA_D` denotes MOEA/D.
-- IGD and HV are summarized over runs that produce a valid feasible
-  non-dominated set.
-- FFR is calculated over all 30 runs.
-- Failed runs contribute zero to the reported number of feasible
-  non-dominated solutions.
+## Naming & Reproducibility Notes
 
-The historical MODDPG audit material is distributed separately as
-[`FC_R2_MODDPG_Audit.zip`](https://github.com/wuwangyao134-design/FC/releases/latest/download/FC_R2_MODDPG_Audit.zip).
-It documents the corrected implementation and retained pre-correction S2
-evidence, but it is not a source of manuscript benchmark metrics.
-
-## Further documentation
-
-- [Complete reproducibility workflow](R2_Reproducibility/docs/REPRODUCIBILITY.md)
-- [Saved-variable data dictionary](R2_Reproducibility/docs/DATA_DICTIONARY.md)
-- [Release assets and SHA-256 checksums](R2_Reproducibility/docs/RELEASE_ASSETS.md)
-- [R2 change log](R2_Reproducibility/docs/CHANGELOG_R2.md)
-
-When reporting a reproducibility issue, please include the MATLAB release,
-operating system, selected scenario, and the complete MATLAB error message.
+- In saved result structures: `MyNSGA_II` = HMD-NSGA-II, `NSGA_II` = warm-start NSGA-II (`DNSGA_II.m`), `MOEA_D` = MOEA/D, `DRL_Baseline` = adapted MODDPG (`REMODDPG_Baseline.m`).
+- Complete micro-instance settings, normalization constants, energy sensitivity tables, MODDPG training details, S2/S4 Pareto frontiers, and 30-run cross-scale discrete-crossover probe statistics are documented in [`FC_GitHub_Release/Supplement/Supplementary_Material.pdf`](FC_GitHub_Release/Supplement/Supplementary_Material.pdf) (Sections S-I–S-VIII).
